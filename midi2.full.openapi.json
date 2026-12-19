@@ -1557,15 +1557,15 @@
           {
             "document": "M2-101-UM",
             "version": "1.2.1",
-            "page": 45,
-            "section": "MIDI-CI message envelopes",
+            "page": 23,
+            "section": "5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34",
             "requirement": "midi-ci-envelope-midicienvelope"
           }
         ],
         "x-verification": [
           {
             "kind": "swift-test-file",
-            "id": "Tests/MIDI2Tests/MidiCiEnvelopeTests.swift"
+            "id": "Tests/MIDI2Tests/MidiCiWireConformanceTests.swift"
           }
         ]
       },
@@ -1628,15 +1628,15 @@
           {
             "document": "M2-101-UM",
             "version": "1.2.1",
-            "page": 45,
-            "section": "MIDI-CI message envelopes",
+            "page": 23,
+            "section": "5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34",
             "requirement": "midi-ci-envelope-midicidiscoverybody"
           }
         ],
         "x-verification": [
           {
             "kind": "swift-test-file",
-            "id": "Tests/MIDI2Tests/MidiCiEnvelopeTests.swift"
+            "id": "Tests/MIDI2Tests/MidiCiWireConformanceTests.swift"
           }
         ]
       },
@@ -1658,15 +1658,15 @@
           {
             "document": "M2-101-UM",
             "version": "1.2.1",
-            "page": 45,
-            "section": "MIDI-CI message envelopes",
+            "page": 23,
+            "section": "5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34",
             "requirement": "midi-ci-envelope-midiciacknakbody"
           }
         ],
         "x-verification": [
           {
             "kind": "swift-test-file",
-            "id": "Tests/MIDI2Tests/MidiCiEnvelopeTests.swift"
+            "id": "Tests/MIDI2Tests/MidiCiWireConformanceTests.swift"
           }
         ]
       },

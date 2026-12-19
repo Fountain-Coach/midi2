@@ -1,5 +1,5 @@
 <!-- generated: Scripts/generate_spec_traceability.py -->
-<!-- source-sha256: e40f856335549930b80b38f818cc9e2830a210b3a6e4fb05e0eb7012b6cb60ac -->
+<!-- source-sha256: af2a7dee24abe8d49e230a69619a45e3ee7c16bda8b3ca75591f42cee2264b56 -->
 # MIDI 2.0 Specification Traceability Matrix (generated)
 
 This matrix reports semantic traceability only. Runtime implementation and hardware interoperability are separate claims.
@@ -39,9 +39,9 @@ This matrix reports semantic traceability only. Runtime implementation and hardw
 | `StreamBody` | `M2-104-UM v1.1.2` | 37 | Figures 18-23 and stream messages | `ump-stream-structure-streambody` | `Tests/MIDI2Tests/StreamMappingTests.swift`  ✅ |
 | `DeltaClockstampConfig` | `M2-104-UM v1.1.2` | 44 | Utility and System messages | `utility-system-structure-deltaclockstampconfig` | `Tests/MIDI2Tests/UtilityBodyTests.swift`  ✅ |
 | `ClipEnvelope` | `M2-116-U v1.0` | 12 | MIDI Clip message envelope | `clip-envelope-clipenvelope` | `Tests/MIDI2Tests/ClipEnvelopeTests.swift`  ✅ |
-| `MidiCiEnvelope` | `M2-101-UM v1.2.1` | 45 | MIDI-CI message envelopes | `midi-ci-envelope-midicienvelope` | `Tests/MIDI2Tests/MidiCiEnvelopeTests.swift`  ✅ |
-| `MidiCiDiscoveryBody` | `M2-101-UM v1.2.1` | 45 | MIDI-CI message envelopes | `midi-ci-envelope-midicidiscoverybody` | `Tests/MIDI2Tests/MidiCiEnvelopeTests.swift`  ✅ |
-| `MidiCiAckNakBody` | `M2-101-UM v1.2.1` | 45 | MIDI-CI message envelopes | `midi-ci-envelope-midiciacknakbody` | `Tests/MIDI2Tests/MidiCiEnvelopeTests.swift`  ✅ |
+| `MidiCiEnvelope` | `M2-101-UM v1.2.1` | 23 | 5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34 | `midi-ci-envelope-midicienvelope` | `Tests/MIDI2Tests/MidiCiWireConformanceTests.swift`  ✅ |
+| `MidiCiDiscoveryBody` | `M2-101-UM v1.2.1` | 23 | 5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34 | `midi-ci-envelope-midicidiscoverybody` | `Tests/MIDI2Tests/MidiCiWireConformanceTests.swift`  ✅ |
+| `MidiCiAckNakBody` | `M2-101-UM v1.2.1` | 23 | 5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34 | `midi-ci-envelope-midiciacknakbody` | `Tests/MIDI2Tests/MidiCiWireConformanceTests.swift`  ✅ |
 | `MidiCiProfilesBody` | `M2-102-U v1.1` | 15 | Table 6 | `profiles-structure-midiciprofilesbody` | `Tests/MIDI2Tests/MidiCiProfilesBodyTests.swift`  ✅ |
 | `MidiCiPropertyExchangeBody` | `M2-103-UM v1.2` | 28 | Tables 13-16 | `property-exchange-structure-midicipropertyexchangebody` | `Tests/MIDI2Tests/PropertyExchangeChunkingTests.swift`  ✅ |
 | `MidiCiProcessInquiryBody` | `M2-101-UM v1.2.1` | 59 | Tables 40-45 | `process-inquiry-structure-midiciprocessinquirybody` | `Tests/MIDI2Tests/MidiCiProcessInquiryBodyTests.swift`  ✅ |

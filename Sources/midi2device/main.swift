@@ -21,11 +21,10 @@ final class UMPDevice {
     private let piSession = ProcessInquirySession(filters: ["sysex": 1, "ci": 1])
 
     init() throws {
-        discoveryResponder = try MidiCiDiscoveryResponder(advertisement: MidiCiDiscoveryBody(
-            muid: 0x0A0B0C0D,
+        discoveryResponder = try MidiCiDiscoveryResponder(muid: 0x0A0B0C0D, advertisement: MidiCiDiscoveryBody(
             manufacturerId: [0x00, 0x20, 0x33],
             deviceFamily: 0x1234,
-            deviceModel: 0x5678,
+            deviceModel: 0x1678,
             softwareRev: 0x00010001,
             categories: .init(profiles: true, propertyExchange: true, processInquiry: true),
             maxSysEx: 2048
@@ -151,22 +150,15 @@ final class UMPDevice {
         // Parse CI envelope
         guard let env = try? MidiCiEnvelope(sysEx8Payload: data) else { return }
         switch env.body {
-        case .profiles(let b):
-            let replies = profiles.handle(b)
-            for rep in replies {
-                sendCIEnvelope(rep, group: group)
-            }
-        case .propertyExchange(let b):
-            let replies = peSession.handle(b)
-            for rep in replies { sendCIEnvelope(rep, group: group) }
-        case .processInquiry(let b):
-            if let rep = piSession.handle(b) { sendCIEnvelope(rep, group: group) }
-        case .discovery(_):
+        case .discovery:
             if let response = discoveryResponder.respond(to: env) {
                 sendCIEnvelope(response, group: group)
             }
-        case .ackNak(let a):
-            _ = a
+        default:
+            // Profile, Property Exchange and Process Inquiry sessions in
+            // MIDI2CI still model the pre-1.0 (non-spec) bodies and are not
+            // reachable from spec-conformant MIDI-CI frames.
+            break
         }
     }
 

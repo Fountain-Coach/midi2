@@ -1,45 +1,86 @@
-/// SysEx body for MIDI-CI ACK/NAK response messages.
-public struct MidiCiAckNakBody: Equatable {
-    /// Indicates whether the message is an ACK (`true`) or NAK (`false`).
-    public var ack: Bool
-    /// Optional numeric status code.
+/// Data of a MIDI-CI ACK (`0x7D`) or NAK (`0x7F`) message, Version 2 layout.
+///
+/// M2-101-UM v1.2 §5.10–5.11, Tables 13–16. Whether it is an ACK or a NAK is
+/// given by the envelope's Sub-ID#2. Wire layout after the Destination MUID:
+///
+/// | Bytes | Field |
+/// |---|---|
+/// | 1 | Original Transaction Sub-ID#2 Classification |
+/// | 1 | Status Code |
+/// | 1 | Status Data |
+/// | 5 | Details for each Sub-ID Classification |
+/// | 2 | Message Length (LSB first, 14-bit) |
+/// | ml | Message Text (7-bit ASCII, JSON `\u` escapes for other characters) |
+///
+/// A Version 1 NAK carries no data and parses as ``MidiCiBody/raw(_:)``.
+public struct MidiCiAckNakBody: Equatable, Sendable {
+    public static let fixedLength = 10
+
+    public var originalSubId2: UInt8
     public var statusCode: UInt8
-    /// Human readable message describing the result.
+    public var statusData: UInt8
+    /// Exactly five bytes (Profile ID, or PE Stream Id + Chunk number).
+    public var details: [UInt8]
+    /// Message text. Non-ASCII characters are written as JSON `\uXXXX`
+    /// escapes (§5.10.4); received text is kept verbatim.
     public var message: String
 
-    public init(ack: Bool, statusCode: UInt8, message: String) {
-        self.ack = ack
+    public init(originalSubId2: UInt8,
+                statusCode: UInt8,
+                statusData: UInt8 = 0,
+                details: [UInt8] = [0, 0, 0, 0, 0],
+                message: String = "") {
+        self.originalSubId2 = originalSubId2
         self.statusCode = statusCode
+        self.statusData = statusData
+        self.details = details
         self.message = message
     }
 
-    /// Serialize to SysEx7 payload bytes.
+    /// Message Text bytes as sent on the wire.
+    public var messageBytes: [UInt8] {
+        var out: [UInt8] = []
+        for scalar in message.unicodeScalars {
+            if scalar.isASCII {
+                out.append(UInt8(scalar.value))
+            } else {
+                for unit in String(scalar).utf16 {
+                    let hex = String(unit, radix: 16)
+                    out += Array("\\u".utf8) + Array(String(repeating: "0", count: 4 - hex.count).utf8) + Array(hex.utf8)
+                }
+            }
+        }
+        return out
+    }
+
+    public func validate() throws {
+        try MidiCiEncoding.require7Bit([originalSubId2, statusCode, statusData], "ackNak field")
+        guard details.count == 5 else { throw MIDIError.malformedPacket("ackNak details must be 5 bytes") }
+        try MidiCiEncoding.require7Bit(details, "ackNak details")
+        try MidiCiEncoding.require(UInt64(messageBytes.count), fitsIn: 14, "ackNak message length")
+    }
+
     public func sysEx7Bytes() -> [UInt8] {
-        let msgBytes = message.utf8.map { $0 & 0x7F }
-        return [ack ? 1 : 0, statusCode & 0x7F, UInt8(msgBytes.count)] + msgBytes
+        let text = messageBytes
+        return [originalSubId2 & 0x7F, statusCode & 0x7F, statusData & 0x7F]
+            + details.map { $0 & 0x7F }
+            + MidiCiEncoding.encode14LE(UInt16(truncatingIfNeeded: text.count))
+            + text
     }
 
-    /// Serialize to SysEx8 payload bytes.
-    public func sysEx8Bytes() -> [UInt8] {
-        let msgBytes = Array(message.utf8)
-        return [ack ? 1 : 0, statusCode, UInt8(msgBytes.count)] + msgBytes
+    public func sysEx8Bytes() -> [UInt8] { sysEx7Bytes() }
+
+    /// Parse; returns `nil` unless the bytes exactly match the Version 2 layout.
+    public init?(sysEx7Bytes bytes: [UInt8]) {
+        guard bytes.count >= Self.fixedLength, bytes.allSatisfy({ $0 <= 0x7F }) else { return nil }
+        let length = Int(MidiCiEncoding.decode14LE(bytes[8..<10]))
+        guard bytes.count == Self.fixedLength + length else { return nil }
+        self.init(originalSubId2: bytes[0],
+                  statusCode: bytes[1],
+                  statusData: bytes[2],
+                  details: Array(bytes[3..<8]),
+                  message: String(decoding: bytes[10...], as: UTF8.self))
     }
 
-    /// Deserialize from SysEx7 payload bytes.
-    public init(sysEx7Bytes bytes: [UInt8]) {
-        self.ack = bytes.first ?? 0 > 0
-        self.statusCode = bytes.dropFirst().first ?? 0
-        let len = Int(bytes.dropFirst(2).first ?? 0)
-        let msg = bytes.dropFirst(3).prefix(len)
-        self.message = String(bytes: msg, encoding: .utf8) ?? ""
-    }
-
-    /// Deserialize from SysEx8 payload bytes.
-    public init(sysEx8Bytes bytes: [UInt8]) {
-        self.ack = bytes.first ?? 0 > 0
-        self.statusCode = bytes.dropFirst().first ?? 0
-        let len = Int(bytes.dropFirst(2).first ?? 0)
-        let msg = bytes.dropFirst(3).prefix(len)
-        self.message = String(bytes: msg, encoding: .utf8) ?? ""
-    }
+    public init?(sysEx8Bytes bytes: [UInt8]) { self.init(sysEx7Bytes: bytes) }
 }

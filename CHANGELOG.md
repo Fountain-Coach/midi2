@@ -3,6 +3,47 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+### Breaking — MIDI-CI wire framing (release only in the next MAJOR version, v1.0.0)
+This is a breaking change under the SemVer policy in `AGENTS.md`. It must not
+ship in a 0.13.x patch or 0.x minor release. The replaced API had no
+deprecation window because its wire format never interoperated: every real
+MIDI-CI message was rejected.
+- Fixed: `MidiCiEnvelope` now follows M2-101-UM v1.2 §5.2.1 Table 5:
+  `7E <Device ID> 0D <Sub-ID#2> <Version> <Source MUID> <Destination MUID> <Data>`.
+  Before, it omitted the Device ID and both MUIDs. The Device ID is validated:
+  `0x00–0x0F` are channels, `0x7E` the Group, `0x7F` the Function Block, and
+  reserved values throw. MUIDs and all multi-byte fields are 7-bit, LSB first.
+- Fixed: `MidiCiDiscoveryBody` now follows Tables 6–8. Manufacturer is always
+  3 wire bytes, followed by family, model, software revision, category bitmap
+  (bit 2 Profiles, bit 3 Property Exchange, bit 4 Process Inquiry; was bits
+  0–2), max SysEx, then the v2 Output Path Id and the Reply's Function Block.
+- Fixed: `MidiCiAckNakBody` now follows Tables 13–16: original Sub-ID#2,
+  status code, status data, 5 detail bytes and the 14-bit message length.
+  ACK and NAK are told apart by Sub-ID#2 (`0x7D`/`0x7F`).
+- Fixed: `MidiCiDiscoveryResponder` answers with Reply to Discovery (`0x71`,
+  was `0x70`), addressed to the initiator's MUID, and echoes the Output Path Id.
+- Added: `MidiCiDeviceId`, `MidiCiPECapabilitiesBody` (`0x30`/`0x31`),
+  `MidiCiPropertyDataBody` (`0x34`–`0x39`, `0x3F`), `MidiCiBody.invalidateMuid`
+  and `MidiCiBody.raw`. Messages without a typed layout, and messages whose data
+  does not exactly match one, are kept verbatim, so every parsed frame
+  re-serializes byte-for-byte.
+- Removed: `MidiCiEnvelope.Scope` and `scope` (MIDI-CI is always `0x7E`);
+  `MidiCiBody.profiles`, `.propertyExchange` and `.processInquiry`. They were
+  bound to Sub-ID#2 values that the spec assigns to other messages
+  (`0x72` Endpoint, `0x7E` Invalidate MUID, `0x7C` reserved). The
+  `MidiCiProfilesBody`, `MidiCiPropertyExchangeBody` and
+  `MidiCiProcessInquiryBody` types remain for the MIDI2CI session models, but
+  they are not MIDI-CI wire bodies.
+- Migration:
+  - `MidiCiEnvelope(scope:subId2:version:body:)` becomes
+    `try MidiCiEnvelope(deviceId:subId2:version:sourceMuid:destinationMuid:body:)`.
+  - `MidiCiDiscoveryBody.muid` moves to `MidiCiEnvelope.sourceMuid`.
+  - `MidiCiDiscoveryResponder(advertisement:)` becomes
+    `MidiCiDiscoveryResponder(muid:advertisement:)`.
+  - `init(sysEx7Payload:)`, `init(sysEx8Payload:)`, `sysEx7Payload()` and
+    `sysEx8Payload()` keep their names. SysEx8 uses the same byte layout.
+  - Device family and model are 14-bit; values above `0x3FFF` now fail validation.
+
 - Added a reusable `MidiCiDiscoveryResponder` and wired `midi2device` to answer
   MIDI-CI Discovery with its typed instrument advertisement.
 - Extended `MIDI2Transports.RTPMidiSession` with typed Bonjour peer discovery,

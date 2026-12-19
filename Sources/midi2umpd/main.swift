@@ -60,54 +60,19 @@ func handleSysEx8(group: UInt8, pkt128: UmpPacket128) {
             guard (mfr.count == 1 && mfr[0] == 0x7E) || (mfr.count == 3 && mfr[0] == 0x00) else { return }
             do {
                 let env = try MidiCiEnvelope(sysEx8Payload: data)
-                var st = groups[group] ?? GroupState()
+                let st = groups[group] ?? GroupState()
                 switch env.body {
-                case .profiles(let b):
-                    // Hook: update FB profile associations if target is functionBlock
-                    if b.target == .functionBlock, let fbIdxByte = b.channels?.first?.rawValue {
-                        let fbIdx = UInt8(fbIdxByte)
-                        let profileId = b.profileId
-                        let enable = b.command == .setOn || b.command == .enabledReport
-                        var set = Set(st.fbProfiles[fbIdx] ?? [])
-                        if enable {
-                            set.insert(profileId)
-                        } else {
-                            set.remove(profileId)
-                        }
-                        st.fbProfiles[fbIdx] = Array(set)
-                    }
-                    for rep in st.profiles.handle(b) {
-                        let payload = rep.sysEx8Bytes()
-                        if let frames = try? SysEx8.fragment(manufacturerID: [0x7E], payload: payload, group: group) {
-                            for f in frames { if let p = UmpPacket128(rawBytes: f) { _ = sendUMP128(p) } }
-                        }
-                    }
-                case .propertyExchange(let b):
-                    for rep in st.pe.handle(b) {
-                        let payload = rep.sysEx8Bytes()
-                        if let frames = try? SysEx8.fragment(manufacturerID: [0x7E], payload: payload, group: group) {
-                            for f in frames { if let p = UmpPacket128(rawBytes: f) { _ = sendUMP128(p) } }
-                        }
-                    }
-                case .processInquiry(let b):
-                    if let rep = st.pi.handle(b) {
-                        let payload = rep.sysEx8Bytes()
-                        if let frames = try? SysEx8.fragment(manufacturerID: [0x7E], payload: payload, group: group) {
-                            for f in frames { if let p = UmpPacket128(rawBytes: f) { _ = sendUMP128(p) } }
-                        }
-                    }
                 case .discovery(_):
                     // Reply with our device advert
                     let adv = MidiCiDiscoveryBody(
-                        muid: 0x0A0B0C0D,
                         manufacturerId: [0x00, 0x20, 0x33],
                         deviceFamily: 0x1234,
-                        deviceModel: 0x5678,
+                        deviceModel: 0x1678,
                         softwareRev: 0x00010001,
                         categories: .init(profiles: true, propertyExchange: true, processInquiry: true),
                         maxSysEx: 2048
                     )
-                    let responder = try MidiCiDiscoveryResponder(advertisement: adv)
+                    let responder = try MidiCiDiscoveryResponder(muid: 0x0A0B0C0D, advertisement: adv)
                     guard let reply = responder.respond(to: env) else { return }
                     let payload = reply.sysEx8Payload()
                     if let frames = try? SysEx8.fragment(manufacturerID: [0x7E], payload: payload, group: group) {
@@ -119,7 +84,11 @@ func handleSysEx8(group: UInt8, pkt128: UmpPacket128) {
                             _ = ump_alsa_send(&words, Swift.Int32(4), Swift.Int32(group))
                         }
                     }
-                case .ackNak(_): break
+                default:
+                    // Profile, Property Exchange and Process Inquiry sessions in
+                    // MIDI2CI still model the pre-1.0 (non-spec) bodies and are
+                    // not reachable from spec-conformant MIDI-CI frames.
+                    break
                 }
                 groups[group] = st
             } catch {

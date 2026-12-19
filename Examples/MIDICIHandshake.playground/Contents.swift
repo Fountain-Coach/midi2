@@ -1,24 +1,24 @@
 import MIDI2
+import Foundation
 
-// Construct a MIDI-CI profile inquiry and parse the reply.
-let requestBody = MidiCiProfilesBody(
-    command: .inquiry,
-    profileId: "com.example.profile",
-    target: .channel,
-    channels: [Uint4(0)!]
+// Build a MIDI-CI Discovery Inquiry (M2-101-UM v1.2, Table 6) and parse it back.
+let discovery = try MidiCiEnvelope(
+    subId2: 0x70,
+    sourceMuid: 0x0123456,
+    destinationMuid: MidiCiEnvelope.broadcastMuid,
+    body: .discovery(MidiCiDiscoveryBody(
+        manufacturerId: [0x7D],
+        deviceFamily: 0x0001,
+        deviceModel: 0x0002,
+        softwareRev: 0,
+        categories: .init(profiles: true, propertyExchange: true, processInquiry: false),
+        maxSysEx: 512
+    ))
 )
-let requestEnv = MidiCiEnvelope(scope: .nonRealtime, subId2: 0x72, version: 1, body: .profiles(requestBody))
-let requestPayload = requestEnv.sysEx7Payload()
+let frame = [0xF0] + discovery.sysEx7Payload() + [0xF7]
+print(frame.map { String(format: "%02X", $0) }.joined(separator: " "))
 
-let parsed = try MidiCiEnvelope(sysEx7Payload: requestPayload)
-if case let .profiles(body) = parsed.body {
-    let replyBody = MidiCiProfilesBody(
-        command: .reply,
-        profileId: body.profileId,
-        target: body.target,
-        channels: body.channels
-    )
-    let replyEnv = MidiCiEnvelope(scope: .nonRealtime, subId2: 0x72, version: 1, body: .profiles(replyBody))
-    let replyPayload = replyEnv.sysEx7Payload()
-    print(replyPayload.count)
+let parsed = try MidiCiEnvelope(sysEx7Payload: Array(frame.dropFirst().dropLast()))
+if case let .discovery(body) = parsed.body {
+    print("Discovery from MUID \(parsed.sourceMuid), max SysEx \(body.maxSysEx)")
 }

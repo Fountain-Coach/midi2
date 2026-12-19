@@ -2,75 +2,49 @@ import XCTest
 @testable import MIDI2
 
 final class MidiCiDiscoveryBodyTests: XCTestCase {
-    func testRoundTripSysEx7() {
-        let body = MidiCiDiscoveryBody(
-            muid: 0x1234567,
-            manufacturerId: [0x00, 0x01, 0x02],
-            deviceFamily: 0x2345,
-            deviceModel: 0x1234,
-            softwareRev: 0x010203,
-            categories: .init(profiles: true, propertyExchange: false, processInquiry: true),
-            maxSysEx: 0x0ABCDEF
-        )
-        let bytes = body.sysEx7Bytes()
-        let parsed = MidiCiDiscoveryBody(sysEx7Bytes: bytes)
-        XCTAssertEqual(parsed, body)
+    private func body(_ mfr: [UInt8], outputPathId: UInt8? = 0, functionBlock: UInt8? = nil) -> MidiCiDiscoveryBody {
+        MidiCiDiscoveryBody(manufacturerId: mfr, deviceFamily: 0x2345, deviceModel: 0x1234, softwareRev: 0x010203,
+                            categories: .init(profiles: true, propertyExchange: false, processInquiry: true),
+                            maxSysEx: 0x0ABCDEF, outputPathId: outputPathId, functionBlock: functionBlock)
     }
 
-    func testRoundTripSysEx8() {
-        let body = MidiCiDiscoveryBody(
-            muid: 0x01020304,
-            manufacturerId: [0x7D],
-            deviceFamily: 0x1111,
-            deviceModel: 0x2222,
-            softwareRev: 0x33333333,
-            categories: .init(profiles: false, propertyExchange: true, processInquiry: false),
-            maxSysEx: 0x44444444
-        )
-        let bytes = body.sysEx8Bytes()
-        let parsed = MidiCiDiscoveryBody(sysEx8Bytes: bytes)
-        XCTAssertEqual(parsed, body)
+    func testRoundTripVersion1Version2AndReply() {
+        for b in [body([0x00, 0x01, 0x02], outputPathId: nil), body([0x7D]), body([0x7D], functionBlock: 3)] {
+            XCTAssertEqual(MidiCiDiscoveryBody(sysEx7Bytes: b.sysEx7Bytes()), b)
+            XCTAssertEqual(MidiCiDiscoveryBody(sysEx8Bytes: b.sysEx8Bytes()), b)
+        }
     }
 
-    func testManufacturerID3ByteParsingSysEx8() {
-        let body = MidiCiDiscoveryBody(
-            muid: 0x01020304,
-            manufacturerId: [0x00, 0x20, 0x33],
-            deviceFamily: 0x0001,
-            deviceModel: 0x0002,
-            softwareRev: 0x00000001,
-            categories: .init(profiles: true, propertyExchange: true, processInquiry: true),
-            maxSysEx: 256
-        )
-        let bytes = body.sysEx8Bytes()
-        let parsed = MidiCiDiscoveryBody(sysEx8Bytes: bytes)
-        XCTAssertEqual(parsed?.manufacturerId, [0x00, 0x20, 0x33])
+    func testLayoutFollowsTable6() {
+        XCTAssertEqual(body([0x7D]).sysEx7Bytes(), [
+            0x7D, 0x00, 0x00,             // manufacturer, 1-byte ID padded
+            0x45, 0x46,                   // family 0x2345 LSB first
+            0x34, 0x24,                   // model 0x1234 LSB first
+            0x03, 0x04, 0x04, 0x00,       // software revision
+            0x14,                         // categories: bit 2 profiles, bit 4 process inquiry
+            0x6F, 0x1B, 0x2F, 0x05,       // max SysEx 0x0ABCDEF LSB first
+            0x00                          // output path id
+        ])
     }
 
-    func testManufacturerID1ByteParsingSysEx8() {
-        let body = MidiCiDiscoveryBody(
-            muid: 0x0,
-            manufacturerId: [0x7D],
-            deviceFamily: 0, deviceModel: 0, softwareRev: 0,
-            categories: .init(profiles: false, propertyExchange: false, processInquiry: false),
-            maxSysEx: 0
-        )
-        let bytes = body.sysEx8Bytes()
-        let parsed = MidiCiDiscoveryBody(sysEx8Bytes: bytes)
-        XCTAssertEqual(parsed?.manufacturerId, [0x7D])
+    func testCategoryBits() {
+        XCTAssertEqual(MidiCiDiscoveryBody.Categories(profiles: true, propertyExchange: false, processInquiry: false).rawValue, 0x04)
+        XCTAssertEqual(MidiCiDiscoveryBody.Categories(profiles: false, propertyExchange: true, processInquiry: false).rawValue, 0x08)
+        XCTAssertEqual(MidiCiDiscoveryBody.Categories(profiles: false, propertyExchange: false, processInquiry: true).rawValue, 0x10)
+        var reserved = MidiCiDiscoveryBody.Categories(rawValue: 0x43)
+        XCTAssertFalse(reserved.profiles)
+        reserved.profiles = true
+        XCTAssertEqual(reserved.rawValue, 0x47)
     }
 
-    func testSysEx8TooShortFails() {
-        // fewer than 4 bytes can't carry MUID
-        let bytes: [UInt8] = [0x00, 0x00, 0x00]
-        let parsed = MidiCiDiscoveryBody(sysEx8Bytes: bytes)
-        XCTAssertNil(parsed)
+    func testManufacturerIdForms() {
+        XCTAssertEqual(MidiCiDiscoveryBody(sysEx7Bytes: body([0x00, 0x20, 0x33]).sysEx7Bytes())?.manufacturerId, [0x00, 0x20, 0x33])
+        XCTAssertEqual(MidiCiDiscoveryBody(sysEx7Bytes: body([0x41]).sysEx7Bytes())?.manufacturerId, [0x41])
     }
 
-    func testSysEx7TooShortFails() {
-        // fewer than 4 bytes can't carry MUID
-        let bytes: [UInt8] = [0x00, 0x00, 0x00]
-        let parsed = MidiCiDiscoveryBody(sysEx7Bytes: bytes)
-        XCTAssertNil(parsed)
+    func testWrongLengthsFail() {
+        XCTAssertNil(MidiCiDiscoveryBody(sysEx7Bytes: [0x00, 0x00, 0x00]))
+        XCTAssertNil(MidiCiDiscoveryBody(sysEx7Bytes: [UInt8](repeating: 0, count: 15)))
+        XCTAssertNil(MidiCiDiscoveryBody(sysEx7Bytes: [UInt8](repeating: 0, count: 19)))
     }
 }

@@ -113,11 +113,11 @@
       "id": "M2-101-UM-v1.2.1-midi-ci-envelope",
       "document": "M2-101-UM",
       "version": "1.2.1",
-      "page": 45,
-      "section": "MIDI-CI message envelopes",
+      "page": 23,
+      "section": "5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34",
       "source_kind": "normative-table-or-field-constraint",
       "normative_level": "table-constraint",
-      "summary": "MIDI-CI envelope, discovery, and acknowledgement structures identified by the existing source mapping.",
+      "summary": "MIDI-CI common message format (Device ID, Sub-ID#2, version, source and destination MUID) and the Discovery, ACK/NAK, Invalidate MUID and Property Exchange capability/data layouts.",
       "status": "represented-structurally",
       "representation": [
         {
@@ -126,7 +126,10 @@
           "pointers": [
             "#/$defs/MidiCiEnvelope",
             "#/$defs/MidiCiDiscoveryBody",
-            "#/$defs/MidiCiAckNakBody"
+            "#/$defs/MidiCiAckNakBody",
+            "#/$defs/MidiCiDeviceId",
+            "#/$defs/MidiCiPECapabilitiesBody",
+            "#/$defs/MidiCiPropertyDataBody"
           ]
         },
         {
@@ -135,11 +138,15 @@
           "pointers": [
             "#/components/schemas/MidiCiEnvelope",
             "#/components/schemas/MidiCiDiscoveryBody",
-            "#/components/schemas/MidiCiAckNakBody"
+            "#/components/schemas/MidiCiAckNakBody",
+            "#/components/schemas/MidiCiDeviceId",
+            "#/components/schemas/MidiCiPECapabilitiesBody",
+            "#/components/schemas/MidiCiPropertyDataBody"
           ]
         }
       ],
       "verification": [
+        "Tests/MIDI2Tests/MidiCiWireConformanceTests.swift",
         "Tests/MIDI2Tests/MidiCiEnvelopeTests.swift"
       ],
       "source_requirement": "midi-ci-envelope",

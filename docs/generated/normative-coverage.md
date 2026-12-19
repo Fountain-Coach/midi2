@@ -1,6 +1,6 @@
 <!-- generated: Scripts/generate_normative_coverage.py -->
-<!-- ledger-sha256: 7ac9dfe7c9913bf5144f9e4b86ef0e3a18dde46d09caaaaceaa8dc9a5746e90c -->
-<!-- corpus-sha256: 79a3e5c17c09525095da96e55b7b20d48710e20c62da1991e434ad0e036ad7db -->
+<!-- ledger-sha256: 1d14f415c244bf23a6d8595f5c3244e3c2e184adccce7f3677555e275f171f24 -->
+<!-- corpus-sha256: bed2c7e14227e13f7828604ac766f3aaf37cf7320e3034bc0b09f93037fd0e89 -->
 # Normative MIDI 2.0 Coverage
 
 This report is generated from `docs/normative-requirements.json` and the declared corpus in `docs/spec-provenance.json`. It reports explicit accounting, not a conformance percentage.

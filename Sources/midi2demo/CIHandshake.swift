@@ -34,22 +34,27 @@ struct CIHandshakeCommand: ParsableCommand {
     func run() throws {
         // Device discovery (CI) – advertise device info
         let discovery = MidiCiDiscoveryBody(
-            muid: 0x01020304,
             manufacturerId: [0x00, 0x20, 0x33],
             deviceFamily: 0x1234,
-            deviceModel: 0x5678,
+            deviceModel: 0x1678,
             softwareRev: 0x00010002,
             categories: .init(profiles: true, propertyExchange: true, processInquiry: true),
             maxSysEx: 1024
         )
-        do { try discovery.validate() } catch { print("Discovery validation error: \(error)") }
-        let ciPayload = discovery.sysEx8Bytes()
-        print("Device Discovery (CI): sysEx8 bytes=\(ciPayload.map{String(format: "%02X", $0)}.joined(separator: " "))")
-        if let parsed = MidiCiDiscoveryBody(sysEx8Bytes: ciPayload) {
-            print(String(format: "Parsed MUID=0x%08X fam=0x%04X model=0x%04X rev=0x%08X maxSysEx=%u cats[p=%d,pe=%d,pi=%d]",
-                         parsed.muid, parsed.deviceFamily, parsed.deviceModel, parsed.softwareRev, parsed.maxSysEx,
-                         parsed.categories.profiles ? 1:0, parsed.categories.propertyExchange ? 1:0, parsed.categories.processInquiry ? 1:0))
-        }
+        do {
+            try discovery.validate()
+            let envelope = try MidiCiEnvelope(subId2: 0x70, sourceMuid: 0x01020304,
+                                              destinationMuid: MidiCiEnvelope.broadcastMuid,
+                                              body: .discovery(discovery))
+            let ciPayload = envelope.sysEx7Payload()
+            print("Device Discovery (CI): F0 \(ciPayload.map{String(format: "%02X", $0)}.joined(separator: " ")) F7")
+            let parsed = try MidiCiEnvelope(sysEx7Payload: ciPayload)
+            if case .discovery(let body) = parsed.body {
+                print(String(format: "Parsed MUID=0x%07X fam=0x%04X model=0x%04X rev=0x%07X maxSysEx=%u cats[p=%d,pe=%d,pi=%d]",
+                             parsed.sourceMuid, body.deviceFamily, body.deviceModel, body.softwareRev, body.maxSysEx,
+                             body.categories.profiles ? 1:0, body.categories.propertyExchange ? 1:0, body.categories.processInquiry ? 1:0))
+            }
+        } catch { print("Discovery error: \(error)") }
 
         // Protocol negotiation
         let initiatorSupported: [MidiCIProtocol] = noCommonProtocol ? [.midi2] : [.midi2, .midi1]
@@ -176,8 +181,15 @@ struct CIHandshakeCommand: ParsableCommand {
             print("Initiator: reassembled bytes=\(rx.buffer.count) done=\(ok)")
 
             // Show SysEx8 UMP framing for the first getReply
+            // as a spec Reply to Get Property Data (0x35).
             if let first = getReplies.first {
-                let env = MidiCiEnvelope(scope: .nonRealtime, subId2: 0x7C, version: 1, body: .propertyExchange(first))
+                let headerJSON = (try? JSONSerialization.data(withJSONObject: first.header, options: [.sortedKeys]))
+                    .map { Array($0) } ?? []
+                let env = try MidiCiEnvelope(
+                    subId2: 0x35, sourceMuid: 0x01020304, destinationMuid: 0x05060708,
+                    body: .propertyData(MidiCiPropertyDataBody(
+                        requestId: UInt8(first.requestId & 0x7F), header: headerJSON,
+                        propertyData: first.data.map { $0 & 0x7F })))
                 let payload = env.sysEx8Payload()
                 if let groupNibble = Uint4(UInt8(group)) {
                     do {

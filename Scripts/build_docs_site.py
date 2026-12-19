@@ -106,7 +106,7 @@ def release_status_content(root: Path) -> str:
         '<div><strong>MIDI-CI v' + html.escape(spec) + '</strong><span>Latest verified core specification revision</span></div>'
         '<div><strong>' + html.escape(last_tag) + '</strong><span>Signed Git tag available for Swift; signature checked locally</span></div>'
         '<div><strong>' + html.escape(last_release) + '</strong><span>Latest public GitHub Release</span></div>'
-        '</div><p>GitHub v0.13.0 provides signed versioned Swift and TypeScript source. External registries are optional mirrors, not release gates. PE ACK/NAK fields are tested,'
+        '</div><p>GitHub v1.0.0 provides signed versioned Swift and TypeScript source. External registries are optional mirrors, not release gates. PE ACK/NAK fields are tested,'
         ' but full recovery, hardware interoperability, and certification are not established. '
         '<a href="/docs/release-status.json">Release evidence</a> · '
         '<a href="/docs/release-spec-baseline.json">Specification baseline</a> · '

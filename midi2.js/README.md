@@ -11,12 +11,12 @@ a **timestamped, structured, vendor‑agnostic event fabric** capable of driving
 ## Distribution
 
 The canonical TypeScript/JavaScript source ships in the signed MIDI2 Git tag
-and public GitHub Release. Version 0.13.0 is available at
-https://github.com/Fountain-Coach/midi2/tree/v0.13.0/midi2.js .
+and public GitHub Release. Version 1.0.0 is available at
+https://github.com/Fountain-Coach/midi2/tree/v1.0.0/midi2.js .
 Clone the signed tag and build this package with the checked-in lockfile:
 
 ~~~sh
-git clone --branch v0.13.0 --depth 1 https://github.com/Fountain-Coach/midi2.git
+git clone --branch v1.0.0 --depth 1 https://github.com/Fountain-Coach/midi2.git
 cd midi2/midi2.js
 npm ci
 npm run build

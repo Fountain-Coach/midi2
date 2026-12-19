@@ -5,8 +5,8 @@
     "repository": "https://github.com/Fountain-Coach/midi2",
     "branch": "main",
     "packageVersion": "1.0.0",
-    "state": "source-merged-release-candidate",
-    "versionIntroducedInCommit": "09f046b1980a152f4363aeef50f750ce2bc524f7"
+    "state": "signed-git-tag-and-github-source-release-published",
+    "versionIntroducedInCommit": "3e0a53ee2dbeb2b36bd291ae7729206852b438f4"
   },
   "normativeCorpus": {
     "manifest": "docs/spec-provenance.json",
@@ -18,16 +18,16 @@
     "scope": "six-document core corpus; date-bound review; not continuous standards monitoring"
   },
   "distribution": {
-    "verifiedLatestGitTag": "v0.13.0",
-    "verifiedLatestGitHubRelease": "v0.13.0",
-    "gitTagTargetCommit": "fb007d34367de86414ad7621159741e2849c827a",
+    "verifiedLatestGitTag": "v1.0.0",
+    "verifiedLatestGitHubRelease": "v1.0.0",
+    "gitTagTargetCommit": "3e0a53ee2dbeb2b36bd291ae7729206852b438f4",
     "gitTagSignatureVerifiedLocally": true,
     "gitHubSignatureVerification": "not-independently-established",
     "swiftGitTagAvailable": true,
     "gitHubReleaseState": "published",
-    "publishedGitHubReleaseTag": "v0.13.0",
-    "publishedGitHubReleaseUrl": "https://github.com/Fountain-Coach/midi2/releases/tag/v0.13.0",
-    "publishedGitHubReleaseAt": "2026-11-09T11:11:39Z",
+    "publishedGitHubReleaseTag": "v1.0.0",
+    "publishedGitHubReleaseUrl": "https://github.com/Fountain-Coach/midi2/releases/tag/v1.0.0",
+    "publishedGitHubReleaseAt": "2026-12-19T17:52:33Z",
     "releaseAuthority": "signed-git-tag-and-public-github-release",
     "sourceReleaseComplete": true,
     "javascriptDelivery": "versioned-git-source; build from midi2.js/",
@@ -52,7 +52,7 @@
     "candidateFlowControlScenario": "Tests/Scenarios/midi-ci-v121-pe-flow-control.json",
     "remainingPeIssue": "https://github.com/Fountain-Coach/midi2/issues/205",
     "networkTransportCandidate": "https://github.com/Fountain-Coach/midi2/pull/203",
-    "sourceRelease": "https://github.com/Fountain-Coach/midi2/releases/tag/v0.13.0",
+    "sourceRelease": "https://github.com/Fountain-Coach/midi2/releases/tag/v1.0.0",
     "optionalRegistryHistory": "https://github.com/Fountain-Coach/midi2/issues/207"
   }
 }

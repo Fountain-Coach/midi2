@@ -48,15 +48,15 @@ def check() -> None:
     assert distribution["optionalRegistries"]["npm"]["published"] is False
     assert distribution["gitTagSignatureVerifiedLocally"] is True
     assert distribution["gitHubSignatureVerification"] == "not-independently-established"
-    assert distribution["gitTagTargetCommit"] == "fb007d34367de86414ad7621159741e2849c827a"
+    assert distribution["gitTagTargetCommit"] == "3e0a53ee2dbeb2b36bd291ae7729206852b438f4"
     assert distribution["gitHubReleaseState"] == "published"
     assert distribution["publishedGitHubReleaseTag"] == distribution["verifiedLatestGitHubRelease"]
-    assert distribution["publishedGitHubReleaseUrl"] == "https://github.com/Fountain-Coach/midi2/releases/tag/v0.13.0"
-    assert distribution["publishedGitHubReleaseAt"] == "2026-11-09T11:11:39Z"
+    assert distribution["publishedGitHubReleaseUrl"] == "https://github.com/Fountain-Coach/midi2/releases/tag/v1.0.0"
+    assert distribution["publishedGitHubReleaseAt"] == "2026-12-19T17:52:33Z"
     assert distribution["sourceReleaseComplete"] is True
     assert npm["name"] == "@fountain-coach/midi2"
-    assert distribution["verifiedLatestGitTag"]=="v0.13.0"
-    assert distribution["verifiedLatestGitHubRelease"]=="v0.13.0"
+    assert distribution["verifiedLatestGitTag"]=="v1.0.0"
+    assert distribution["verifiedLatestGitHubRelease"]=="v1.0.0"
     assert status["implementation"]["physicalDeviceInterop"]=="not-claimed"
     assert status["implementation"]["m2_124UdpSession"]=="candidate-unmerged"
     for rel in status["evidence"].values():
@@ -79,7 +79,7 @@ def check() -> None:
     assert "npmAndPublishedGitHubReleaseComplete" not in (ROOT/"docs/release-status.json").read_text()
     overview=module.release_status_content(ROOT)
     assert "Versioned source. Public GitHub release." in overview
-    for value in (source["packageVersion"],"MIDI-CI v1.2.1","v0.13.0","v0.13.0"):
+    for value in (source["packageVersion"],"MIDI-CI v1.2.1","v1.0.0","v1.0.0"):
         assert value in overview,value
     assert 'href="/docs/release-status.json"' in overview
     assert 'href="/docs/release-spec-baseline.json"' in overview

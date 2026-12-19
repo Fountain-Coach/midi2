@@ -1424,31 +1424,40 @@
     "MidiCiEnvelope": {
       "type": "object",
       "required": [
-        "scope",
-        "subId1",
+        "deviceId",
         "subId2",
         "version",
+        "sourceMuid",
+        "destinationMuid",
         "body"
       ],
       "properties": {
-        "scope": {
-          "type": "string",
-          "enum": [
-            "nonRealtime",
-            "realtime"
-          ],
-          "description": "0x7E or 0x7F"
-        },
-        "subId1": {
-          "const": 13
+        "deviceId": {
+          "$ref": "#/$defs/MidiCiDeviceId"
         },
         "subId2": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 255
+          "maximum": 127,
+          "description": "Universal System Exclusive Sub-ID#2: category and type of MIDI-CI message."
         },
         "version": {
-          "$ref": "#/$defs/Uint8"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "description": "MIDI-CI Message Version/Format (0x02 for MIDI-CI v1.2)."
+        },
+        "sourceMuid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 268435455,
+          "description": "28-bit MUID, sent as four 7-bit bytes LSB first; 268435455 (7F 7F 7F 7F) is the Broadcast MUID."
+        },
+        "destinationMuid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 268435455,
+          "description": "28-bit MUID, sent as four 7-bit bytes LSB first; 268435455 (7F 7F 7F 7F) is the Broadcast MUID."
         },
         "body": {
           "oneOf": [
@@ -1456,21 +1465,43 @@
               "$ref": "#/$defs/MidiCiDiscoveryBody"
             },
             {
-              "$ref": "#/$defs/MidiCiProfilesBody"
-            },
-            {
-              "$ref": "#/$defs/MidiCiPropertyExchangeBody"
-            },
-            {
-              "$ref": "#/$defs/MidiCiProcessInquiryBody"
+              "type": "object",
+              "required": [
+                "targetMuid"
+              ],
+              "properties": {
+                "targetMuid": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 268435455,
+                  "description": "28-bit MUID, sent as four 7-bit bytes LSB first; 268435455 (7F 7F 7F 7F) is the Broadcast MUID."
+                }
+              },
+              "additionalProperties": false,
+              "description": "Invalidate MUID (Sub-ID#2 0x7E)."
             },
             {
               "$ref": "#/$defs/MidiCiAckNakBody"
+            },
+            {
+              "$ref": "#/$defs/MidiCiPECapabilitiesBody"
+            },
+            {
+              "$ref": "#/$defs/MidiCiPropertyDataBody"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127
+              },
+              "description": "Raw data after the Destination MUID, for messages without a typed layout or whose data does not exactly match one."
             }
           ]
         }
       },
-      "description": "SysEx(7/8) payload for MIDI-CI transactions.",
+      "description": "MIDI-CI Universal System Exclusive message without F0/F7: 7E <Device ID> 0D <Sub-ID#2> <Version> <Source MUID> <Destination MUID> <Data> (M2-101-UM v1.2 Table 5). Sub-ID#1 is always 0x0D and the Universal SysEx ID always 0x7E.",
       "additionalProperties": false,
       "x-midi-spec": [
         {
@@ -1490,58 +1521,94 @@
     },
     "MidiCiDiscoveryBody": {
       "type": "object",
+      "required": [
+        "manufacturerId",
+        "deviceFamily",
+        "deviceModel",
+        "softwareRev",
+        "categories",
+        "maxSysEx"
+      ],
       "properties": {
-        "muid": {
-          "$ref": "#/$defs/Uint32"
-        },
         "manufacturerId": {
           "oneOf": [
             {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/Uint8"
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 127
               },
               "minItems": 1,
               "maxItems": 1
             },
             {
               "type": "array",
+              "prefixItems": [
+                {
+                  "const": 0
+                }
+              ],
               "items": {
-                "$ref": "#/$defs/Uint8"
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127
               },
               "minItems": 3,
               "maxItems": 3
             }
-          ]
+          ],
+          "description": "SysEx manufacturer ID; always three wire bytes (1-byte IDs sent as ID 00 00)."
         },
         "deviceFamily": {
-          "$ref": "#/$defs/Uint16"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16383,
+          "description": "Device Family, 14-bit, LSB first."
         },
         "deviceModel": {
-          "$ref": "#/$defs/Uint16"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16383,
+          "description": "Device Family Model Number, 14-bit, LSB first."
         },
         "softwareRev": {
-          "$ref": "#/$defs/Uint32"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 268435455,
+          "description": "Software Revision Level: four device-specific 7-bit wire bytes packed LSB first."
         },
         "categories": {
-          "type": "object",
-          "properties": {
-            "profiles": {
-              "type": "boolean"
-            },
-            "propertyExchange": {
-              "type": "boolean"
-            },
-            "processInquiry": {
-              "type": "boolean"
-            }
-          },
-          "additionalProperties": false
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "description": "Capability Inquiry Category Supported bitmap: bit 2 Profile Configuration, bit 3 Property Exchange, bit 4 Process Inquiry."
         },
         "maxSysEx": {
-          "$ref": "#/$defs/Uint32"
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 268435455,
+          "description": "Receivable Maximum SysEx Message Size, 28-bit, LSB first."
+        },
+        "outputPathId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "description": "Initiator's Output Path Id (MIDI-CI Message Version 2)."
+        },
+        "functionBlock": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "description": "Function Block of the Responder; Reply to Discovery (0x71) only, 127 = no Function Block."
         }
       },
+      "dependentRequired": {
+        "functionBlock": [
+          "outputPathId"
+        ]
+      },
+      "description": "Data of Discovery (0x70) and Reply to Discovery (0x71) after the Destination MUID (M2-101-UM v1.2 Tables 6 and 8).",
       "additionalProperties": false,
       "x-midi-spec": [
         {
@@ -1561,17 +1628,47 @@
     },
     "MidiCiAckNakBody": {
       "type": "object",
+      "required": [
+        "originalSubId2",
+        "statusCode",
+        "statusData",
+        "details",
+        "message"
+      ],
       "properties": {
-        "ack": {
-          "type": "boolean"
+        "originalSubId2": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "description": "Original Transaction Sub-ID#2 Classification."
         },
         "statusCode": {
-          "$ref": "#/$defs/Uint8"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        },
+        "statusData": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          },
+          "minItems": 5,
+          "maxItems": 5,
+          "description": "Details for each Sub-ID Classification (Profile ID, or PE Stream Id and Chunk number)."
         },
         "message": {
-          "type": "string"
+          "type": "string",
+          "description": "Message Text; non-ASCII characters are sent as JSON \\u escapes. Encoded length at most 16383 bytes."
         }
       },
+      "description": "Data of MIDI-CI ACK (0x7D) and NAK (0x7F), Version 2 layout (M2-101-UM v1.2 Tables 13 and 15).",
       "additionalProperties": false,
       "x-midi-spec": [
         {
@@ -1580,6 +1677,154 @@
           "page": 23,
           "section": "5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34",
           "requirement": "midi-ci-envelope-midiciacknakbody"
+        }
+      ],
+      "x-verification": [
+        {
+          "kind": "swift-test-file",
+          "id": "Tests/MIDI2Tests/MidiCiWireConformanceTests.swift"
+        }
+      ]
+    },
+    "MidiCiDeviceId": {
+      "type": "integer",
+      "oneOf": [
+        {
+          "minimum": 0,
+          "maximum": 15
+        },
+        {
+          "enum": [
+            126,
+            127
+          ]
+        }
+      ],
+      "description": "Universal System Exclusive Device ID of a MIDI-CI message (M2-101-UM v1.2 Table 5): 0-15 = MIDI Channel 1-16, 126 = whole Group, 127 = whole Function Block. 16-125 are reserved.",
+      "x-midi-spec": [
+        {
+          "document": "M2-101-UM",
+          "version": "1.2.1",
+          "page": 23,
+          "section": "5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34",
+          "requirement": "midi-ci-envelope-midicideviceid"
+        }
+      ],
+      "x-verification": [
+        {
+          "kind": "swift-test-file",
+          "id": "Tests/MIDI2Tests/MidiCiWireConformanceTests.swift"
+        }
+      ]
+    },
+    "MidiCiPECapabilitiesBody": {
+      "type": "object",
+      "required": [
+        "simultaneousRequests"
+      ],
+      "properties": {
+        "simultaneousRequests": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "description": "Number of Simultaneous Property Exchange Requests Supported."
+        },
+        "majorVersion": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "description": "Property Exchange Major Version (MIDI-CI Message Version 2)."
+        },
+        "minorVersion": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "description": "Property Exchange Minor Version (MIDI-CI Message Version 2)."
+        }
+      },
+      "dependentRequired": {
+        "majorVersion": [
+          "minorVersion"
+        ],
+        "minorVersion": [
+          "majorVersion"
+        ]
+      },
+      "description": "Data of Inquiry/Reply Property Exchange Capabilities (0x30/0x31), M2-101-UM v1.2 Tables 30 and 32.",
+      "additionalProperties": false,
+      "x-midi-spec": [
+        {
+          "document": "M2-101-UM",
+          "version": "1.2.1",
+          "page": 23,
+          "section": "5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34",
+          "requirement": "midi-ci-envelope-midicipecapabilitiesbody"
+        }
+      ],
+      "x-verification": [
+        {
+          "kind": "swift-test-file",
+          "id": "Tests/MIDI2Tests/MidiCiWireConformanceTests.swift"
+        }
+      ]
+    },
+    "MidiCiPropertyDataBody": {
+      "type": "object",
+      "required": [
+        "requestId",
+        "header",
+        "numberOfChunks",
+        "chunkNumber",
+        "propertyData"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        },
+        "header": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          },
+          "maxItems": 16383,
+          "description": "Header Data bytes (JSON text)."
+        },
+        "numberOfChunks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16383,
+          "description": "Number of Chunks in Message; 0 = unknown."
+        },
+        "chunkNumber": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16383,
+          "description": "Number of This Chunk, counting from 1."
+        },
+        "propertyData": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          },
+          "maxItems": 16383,
+          "description": "Property Data bytes in this chunk."
+        }
+      },
+      "description": "Data of Property Exchange Get/Set/Subscription inquiries and replies (0x34-0x39) and Notify (0x3F), M2-101-UM v1.2 Tables 33-39.",
+      "additionalProperties": false,
+      "x-midi-spec": [
+        {
+          "document": "M2-101-UM",
+          "version": "1.2.1",
+          "page": 23,
+          "section": "5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34",
+          "requirement": "midi-ci-envelope-midicipropertydatabody"
         }
       ],
       "x-verification": [

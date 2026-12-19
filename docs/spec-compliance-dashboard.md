@@ -1,12 +1,12 @@
 <!-- generated: Scripts/generate_spec_traceability.py -->
-<!-- source-sha256: af2a7dee24abe8d49e230a69619a45e3ee7c16bda8b3ca75591f42cee2264b56 -->
+<!-- source-sha256: 80b26519ac012712cea85212c429b2b557ed5809400919221e3142b7a23e223c -->
 # Spec Compliance Dashboard (generated)
 
 ## Semantic traceability
 
-- Canonical schema definitions: **68**
-- Definitions with embedded source provenance: **68/68 (100%)**
-- Definitions with declared verification: **68/68 (100%)**
+- Canonical schema definitions: **71**
+- Definitions with embedded source provenance: **71/71 (100%)**
+- Definitions with declared verification: **71/71 (100%)**
 - Schema/OpenAPI provenance parity: enforced by `Scripts/verify_spec_provenance.py`
 
 ## Scope boundary

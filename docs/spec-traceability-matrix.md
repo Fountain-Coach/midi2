@@ -1,5 +1,5 @@
 <!-- generated: Scripts/generate_spec_traceability.py -->
-<!-- source-sha256: af2a7dee24abe8d49e230a69619a45e3ee7c16bda8b3ca75591f42cee2264b56 -->
+<!-- source-sha256: 80b26519ac012712cea85212c429b2b557ed5809400919221e3142b7a23e223c -->
 # MIDI 2.0 Specification Traceability Matrix (generated)
 
 This matrix reports semantic traceability only. Runtime implementation and hardware interoperability are separate claims.
@@ -42,6 +42,9 @@ This matrix reports semantic traceability only. Runtime implementation and hardw
 | `MidiCiEnvelope` | `M2-101-UM v1.2.1` | 23 | 5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34 | `midi-ci-envelope-midicienvelope` | `Tests/MIDI2Tests/MidiCiWireConformanceTests.swift`  ✅ |
 | `MidiCiDiscoveryBody` | `M2-101-UM v1.2.1` | 23 | 5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34 | `midi-ci-envelope-midicidiscoverybody` | `Tests/MIDI2Tests/MidiCiWireConformanceTests.swift`  ✅ |
 | `MidiCiAckNakBody` | `M2-101-UM v1.2.1` | 23 | 5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34 | `midi-ci-envelope-midiciacknakbody` | `Tests/MIDI2Tests/MidiCiWireConformanceTests.swift`  ✅ |
+| `MidiCiDeviceId` | `M2-101-UM v1.2.1` | 23 | 5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34 | `midi-ci-envelope-midicideviceid` | `Tests/MIDI2Tests/MidiCiWireConformanceTests.swift`  ✅ |
+| `MidiCiPECapabilitiesBody` | `M2-101-UM v1.2.1` | 23 | 5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34 | `midi-ci-envelope-midicipecapabilitiesbody` | `Tests/MIDI2Tests/MidiCiWireConformanceTests.swift`  ✅ |
+| `MidiCiPropertyDataBody` | `M2-101-UM v1.2.1` | 23 | 5.2.1 Table 5; Tables 6, 8, 12, 13, 15, 30, 32-34 | `midi-ci-envelope-midicipropertydatabody` | `Tests/MIDI2Tests/MidiCiWireConformanceTests.swift`  ✅ |
 | `MidiCiProfilesBody` | `M2-102-U v1.1` | 15 | Table 6 | `profiles-structure-midiciprofilesbody` | `Tests/MIDI2Tests/MidiCiProfilesBodyTests.swift`  ✅ |
 | `MidiCiPropertyExchangeBody` | `M2-103-UM v1.2` | 28 | Tables 13-16 | `property-exchange-structure-midicipropertyexchangebody` | `Tests/MIDI2Tests/PropertyExchangeChunkingTests.swift`  ✅ |
 | `MidiCiProcessInquiryBody` | `M2-101-UM v1.2.1` | 59 | Tables 40-45 | `process-inquiry-structure-midiciprocessinquirybody` | `Tests/MIDI2Tests/MidiCiProcessInquiryBodyTests.swift`  ✅ |

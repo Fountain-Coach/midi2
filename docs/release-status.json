@@ -4,8 +4,8 @@
   "source": {
     "repository": "https://github.com/Fountain-Coach/midi2",
     "branch": "main",
-    "packageVersion": "0.13.0",
-    "state": "signed-git-tag-and-github-source-release-published",
+    "packageVersion": "1.0.0",
+    "state": "source-merged-release-candidate",
     "versionIntroducedInCommit": "09f046b1980a152f4363aeef50f750ce2bc524f7"
   },
   "normativeCorpus": {

@@ -8,7 +8,7 @@
 
 Lightweight Swift library and reference implementations for the Universal MIDI Packet (UMP) model and bridging between MIDI 2.0 and legacy CoreMIDI hosts. Also includes **midi2.js**, a cross-browser, CoreMIDI-free TypeScript/JavaScript MIDI 2.0 protocol library.
 
-The protected **main** branch contains **source version 0.13.0** and the MIDI-CI M2-101-UM v1.2.1 evidence baseline. The **signed v0.13.0 Git tag** and **public GitHub v0.13.0 Release** constitute the completed source release for Swift and TypeScript/JavaScript. Swift Package Manager uses the signed Git tag; midi2.js is available in that same versioned Git source. Third-party package registries are optional mirrors, never prerequisites for this release. Independent hardware interoperability is not claimed.
+The protected **main** branch contains the **1.0.0 release candidate** (breaking MIDI-CI wire framing fix, see the [changelog](CHANGELOG.md)) and the MIDI-CI M2-101-UM v1.2.1 evidence baseline. Until v1.0.0 is tagged and published, the **signed v0.13.0 Git tag** and **public GitHub v0.13.0 Release** constitute the latest completed source release for Swift and TypeScript/JavaScript. Swift Package Manager uses the signed Git tag; midi2.js is available in that same versioned Git source. Third-party package registries are optional mirrors, never prerequisites for this release. Independent hardware interoperability is not claimed.
 
 The repository's runtime claim is deliberately bounded: the named Swift and TypeScript core software surfaces are tested and runtime-complete within the declared boundary. This does not claim every optional MIDI 2.0 extension, host adapter, or physical-device interoperability.
 

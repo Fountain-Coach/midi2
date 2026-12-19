@@ -1,7 +1,7 @@
 // swift-tools-version: 6.1
 import PackageDescription
 
-let packageVersion = "0.13.0"
+let packageVersion = "1.0.0"
 
 let package = Package(
     name: "MIDI2",

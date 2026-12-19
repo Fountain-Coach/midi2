@@ -30,16 +30,16 @@ Binding rules: [AGENTS.md](AGENTS.md), protected-main PR checks, the
 
 ## Consumer installation
 
-Swift Package Manager, matching the signed v0.13.0 source tag:
+Swift Package Manager, matching the signed v1.0.0 source tag:
 
 ~~~swift
-.package(url: "https://github.com/Fountain-Coach/midi2.git", from: "0.13.0")
+.package(url: "https://github.com/Fountain-Coach/midi2.git", from: "1.0.0")
 ~~~
 
 JavaScript/TypeScript consumers use the SAME versioned source under midi2.js:
 
 ~~~sh
-git clone --depth 1 --branch v0.13.0 https://github.com/Fountain-Coach/midi2.git
+git clone --depth 1 --branch v1.0.0 https://github.com/Fountain-Coach/midi2.git
 cd midi2/midi2.js
 npm ci
 npm run check
@@ -95,8 +95,9 @@ readback and an immutable predecessor.
 
 ### Current example
 
-v0.13.0: signed Git tag and public GitHub Release at
-https://github.com/Fountain-Coach/midi2/releases/tag/v0.13.0.
+v1.0.0: signed Git tag and public GitHub Release at
+https://github.com/Fountain-Coach/midi2/releases/tag/v1.0.0.
+Previous: v0.13.0 at https://github.com/Fountain-Coach/midi2/releases/tag/v0.13.0.
 The Swift and JS source was tested. There is no npm registry artifact; this
 does NOT render the GitHub source release incomplete. Full MIDI-CI PE
 transaction recovery, M2-124 independent transport interoperability, and

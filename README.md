@@ -8,7 +8,7 @@
 
 Lightweight Swift library and reference implementations for the Universal MIDI Packet (UMP) model and bridging between MIDI 2.0 and legacy CoreMIDI hosts. Also includes **midi2.js**, a cross-browser, CoreMIDI-free TypeScript/JavaScript MIDI 2.0 protocol library.
 
-The protected **main** branch contains the **1.0.0 release candidate** (breaking MIDI-CI wire framing fix, see the [changelog](CHANGELOG.md)) and the MIDI-CI M2-101-UM v1.2.1 evidence baseline. Until v1.0.0 is tagged and published, the **signed v0.13.0 Git tag** and **public GitHub v0.13.0 Release** constitute the latest completed source release for Swift and TypeScript/JavaScript. Swift Package Manager uses the signed Git tag; midi2.js is available in that same versioned Git source. Third-party package registries are optional mirrors, never prerequisites for this release. Independent hardware interoperability is not claimed.
+The protected **main** branch contains **source version 1.0.0** (breaking MIDI-CI wire framing fix, see the [changelog](CHANGELOG.md)) and the MIDI-CI M2-101-UM v1.2.1 evidence baseline. The **signed v1.0.0 Git tag** and **public GitHub v1.0.0 Release** constitute the completed source release for Swift and TypeScript/JavaScript. Swift Package Manager uses the signed Git tag; midi2.js is available in that same versioned Git source. Third-party package registries are optional mirrors, never prerequisites for this release. Independent hardware interoperability is not claimed.
 
 The repository's runtime claim is deliberately bounded: the named Swift and TypeScript core software surfaces are tested and runtime-complete within the declared boundary. This does not claim every optional MIDI 2.0 extension, host adapter, or physical-device interoperability.
 
@@ -29,7 +29,7 @@ The skill is repository-scoped and domain-agnostic: publication hosts, subdomain
 
 **JavaScript/TypeScript Library:**
 - **[midi2.js](midi2.js/)** — Cross-browser MIDI 2.0 library with UMP encoding/decoding, SysEx7/8 fragmentation, MIDI-CI envelopes, jitter-aware scheduler, and adapters for WebAudio/Three.js/Cannon.js.
-- **[Signed v0.13.0 Git source](https://github.com/Fountain-Coach/midi2/tree/v0.13.0)** — the TypeScript/JavaScript package lives in midi2.js/. Build from that versioned source; any external registry mirror is optional.
+- **[Signed v1.0.0 Git source](https://github.com/Fountain-Coach/midi2/tree/v1.0.0)** — the TypeScript/JavaScript package lives in midi2.js/. Build from that versioned source; any external registry mirror is optional.
 
 ## Packages
 
@@ -52,7 +52,7 @@ The skill is repository-scoped and domain-agnostic: publication hosts, subdomain
 Add to your `Package.swift`:
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Fountain-Coach/midi2.git", from: "0.13.0")
+    .package(url: "https://github.com/Fountain-Coach/midi2.git", from: "1.0.0")
 ]
 ```
 
@@ -61,7 +61,7 @@ Or add via Xcode: **File → Add Packages** and enter the repository URL.
 ### JavaScript/TypeScript — build from source
 
 ```bash
-git clone --depth 1 --branch v0.13.0 https://github.com/Fountain-Coach/midi2.git
+git clone --depth 1 --branch v1.0.0 https://github.com/Fountain-Coach/midi2.git
 cd midi2/midi2.js
 npm ci
 npm run build

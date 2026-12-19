@@ -1,10 +1,10 @@
 # Documentation
 
-**Corpus reconciled**: 2026-11-09 | **Source version**: 1.0.0 (release candidate) | **Signed Git tag**: v0.13.0 | **Public GitHub Release**: v0.13.0 | **Release authority**: GitHub; external package registries optional
+**Corpus reconciled**: 2026-11-09 | **Source version**: 1.0.0 | **Signed Git tag**: v1.0.0 | **Public GitHub Release**: v1.0.0 | **Release authority**: GitHub; external package registries optional
 
 ## What is current, and what is published?
 
-The [release-status record](release-status.json) distinguishes the versioned Git source, signed tag, published GitHub Release and optional distribution mirrors. **v0.13.0 is a completed GitHub source release for Swift and TypeScript/JavaScript; no registry account or npm package is a release prerequisite.** The [specification baseline](release-spec-baseline.json) is a dated official-source review rather than continuous standards monitoring. Full MIDI-CI Property Exchange recovery and hardware interoperability remain separate acceptance work.
+The [release-status record](release-status.json) distinguishes the versioned Git source, signed tag, published GitHub Release and optional distribution mirrors. **v1.0.0 is a completed GitHub source release for Swift and TypeScript/JavaScript; no registry account or npm package is a release prerequisite.** The [specification baseline](release-spec-baseline.json) is a dated official-source review rather than continuous standards monitoring. Full MIDI-CI Property Exchange recovery and hardware interoperability remain separate acceptance work.
 
 ## Agent maintenance
 

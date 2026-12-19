@@ -20,7 +20,7 @@
       "swift": "Sources/MIDI2/MidiCiPEFlowControl.swift",
       "typescript": "midi2.js/src/midi-ci-pe-flow-control.ts",
       "schema_pointer": "#/$defs/MidiCiPEFlowControl",
-      "release_candidate": "0.13.0"
+      "release_candidate": "1.0.0"
     },
     "preconditions": [
       "hash-pinned-source-reviewed",

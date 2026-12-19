@@ -23,7 +23,13 @@ def check() -> None:
     source=status["source"]
     assert source["branch"]=="main"
     assert re.fullmatch(r"[a-f0-9]{40}",source["versionIntroducedInCommit"])
-    assert source["state"]=="signed-git-tag-and-github-source-release-published"
+    # A merged release candidate precedes its signed tag; until the tag and
+    # GitHub Release exist, distribution still records the previous release.
+    assert source["state"] in ("signed-git-tag-and-github-source-release-published","source-merged-release-candidate")
+    if source["state"]=="source-merged-release-candidate":
+        assert status["distribution"]["verifiedLatestGitTag"]!="v"+source["packageVersion"]
+    else:
+        assert status["distribution"]["verifiedLatestGitTag"]=="v"+source["packageVersion"]
     assert source["packageVersion"]==baseline["release_candidate"]
     assert source["packageVersion"]==npm["version"]==lock["version"]
     assert source["packageVersion"]==lock["packages"][""]["version"]

@@ -3,7 +3,9 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
-### Breaking — MIDI-CI wire framing (release only in the next MAJOR version, v1.0.0)
+
+## [1.0.0] - 2026-12-19
+### Breaking — MIDI-CI wire framing
 This is a breaking change under the SemVer policy in `AGENTS.md`. It must not
 ship in a 0.13.x patch or 0.x minor release. The replaced API had no
 deprecation window because its wire format never interoperated: every real

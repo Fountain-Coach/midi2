@@ -1,6 +1,6 @@
 # Documentation
 
-**Corpus reconciled**: 2026-11-09 | **Source version**: 0.13.0 | **Signed Git tag**: v0.13.0 | **Public GitHub Release**: v0.13.0 | **Release authority**: GitHub; external package registries optional
+**Corpus reconciled**: 2026-11-09 | **Source version**: 1.0.0 (release candidate) | **Signed Git tag**: v0.13.0 | **Public GitHub Release**: v0.13.0 | **Release authority**: GitHub; external package registries optional
 
 ## What is current, and what is published?
 

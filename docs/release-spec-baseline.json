@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "purpose": "Date-bound official MIDI 2.0 specification baseline for the 0.13.0 release candidate. A successful check does not guarantee no newer specification was published later.",
+  "purpose": "Date-bound official MIDI 2.0 specification baseline for the 1.0.0 release candidate. A successful check does not guarantee no newer specification was published later.",
   "catalog_reviewed_on": "2026-11-09",
-  "release_candidate": "0.13.0",
+  "release_candidate": "1.0.0",
   "declared_core_versions": {
     "M2-100-U": "1.1",
     "M2-101-UM": "1.2.1",
